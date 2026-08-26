@@ -48,6 +48,15 @@ public interface OrderService {
      * @return 订单基本信息
      */
     OrderRespDTO getOrderByOrderSn(String orderSn);
+
+    /**
+     * 查询当前用户的订单信息
+     *
+     * @param orderSn          订单号
+     * @param customerUserId   用户 ID
+     * @return 订单基本信息
+     */
+    OrderRespDTO getOrderByOrderSn(String orderSn, String customerUserId);
     
     /**
      * 查询订单信息
@@ -70,6 +79,14 @@ public interface OrderService {
      * @param orderSn 订单号
      */
     void deleteOrder(String orderSn);
+
+    /**
+     * 删除当前用户的订单
+     *
+     * @param orderSn          订单号
+     * @param customerUserId   用户 ID
+     */
+    void deleteOrder(String orderSn, String customerUserId);
     
     /**
      * 分页查询订单列表

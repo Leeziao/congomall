@@ -35,7 +35,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
+
+import org.opengoofy.congomall.biz.bff.web.security.CustomerUserContext;
 
 import static org.opengoofy.congomall.biz.bff.common.SentinelLimitFlowConstant.ADD_CART_PATH;
 
@@ -55,8 +58,9 @@ public class ProductCartController {
     
     @PostMapping("/member/cartList")
     @ApiOperation(value = "查询用户购物车", notes = "根据用户ID查询购物车数据")
-    public ResultT<List<ProductCartAdapterRespDTO>> listAllProductCart(@RequestBody ProductCartAdapterReqDTO requestParam) {
-        return ResultT.success(productCartService.listAllProductCart(requestParam.getUserId()));
+    public ResultT<List<ProductCartAdapterRespDTO>> listAllProductCart(@RequestBody ProductCartAdapterReqDTO requestParam,
+                                                                         HttpServletRequest request) {
+        return ResultT.success(productCartService.listAllProductCart(CustomerUserContext.requireUserId(request)));
     }
     
     @PostMapping("/member/addCart")
@@ -66,31 +70,41 @@ public class ProductCartController {
             blockHandler = "addCardBlockHandlerMethod",
             blockHandlerClass = CustomBlockHandler.class
     )
-    public ResultT<Integer> addProductCard(@RequestBody ProductCartAddAdapterReqDTO requestParam) {
+    public ResultT<Integer> addProductCard(@RequestBody ProductCartAddAdapterReqDTO requestParam,
+                                           HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(productCartService.addProductCard(requestParam));
     }
     
     @PostMapping("/member/cartEdit")
     @ApiOperation(value = "编辑购物车", notes = "编辑购物车商品数量")
-    public ResultT<Integer> updateProductCard(@RequestBody ProductCartUpdateAdapterReqDTO requestParam) {
+    public ResultT<Integer> updateProductCard(@RequestBody ProductCartUpdateAdapterReqDTO requestParam,
+                                              HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(productCartService.updateProductCard(requestParam));
     }
     
     @PostMapping("/member/cartDel")
     @ApiOperation(value = "删除购物车", notes = "删除购物车商品")
-    public ResultT<Integer> deleteProductCard(@RequestBody ProductCartDeleteAdapterReqDTO requestParam) {
+    public ResultT<Integer> deleteProductCard(@RequestBody ProductCartDeleteAdapterReqDTO requestParam,
+                                              HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(productCartService.deleteProductCard(requestParam));
     }
     
     @PostMapping("/member/editCheckAll")
     @ApiOperation(value = "编辑全选购物车", notes = "编辑全选购物车商品")
-    public ResultT<Integer> updateChecksProductCard(@RequestBody ProductCartChecksAdapterReqDTO requestParam) {
+    public ResultT<Integer> updateChecksProductCard(@RequestBody ProductCartChecksAdapterReqDTO requestParam,
+                                                    HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(productCartService.updateChecksProductCard(requestParam));
     }
     
     @PostMapping("/member/delCartChecked")
     @ApiOperation(value = "删除选中购物车", notes = "删除选中购物车商品")
-    public ResultT<Void> deleteChecksProductCard(@RequestBody ProductCartDeleteChecksAdapterReqDTO requestParam) {
+    public ResultT<Void> deleteChecksProductCard(@RequestBody ProductCartDeleteChecksAdapterReqDTO requestParam,
+                                                HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         productCartService.deleteChecksProductCard(requestParam);
         return ResultT.success();
     }

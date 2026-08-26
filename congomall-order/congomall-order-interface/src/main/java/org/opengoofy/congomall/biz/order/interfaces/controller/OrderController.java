@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -59,8 +60,9 @@ public class OrderController {
     
     @GetMapping("/{orderSn}")
     @ApiOperation(value = "查询订单信息", notes = "根据订单号查询订单信息")
-    public Result<OrderRespDTO> getOrderByOrderSn(@PathVariable("orderSn") String orderSn) {
-        OrderRespDTO result = orderService.getOrderByOrderSn(orderSn);
+    public Result<OrderRespDTO> getOrderByOrderSn(@PathVariable("orderSn") String orderSn,
+                                                  @RequestParam("userId") String customerUserId) {
+        OrderRespDTO result = orderService.getOrderByOrderSn(orderSn, customerUserId);
         return Results.success(result);
     }
     
@@ -107,8 +109,9 @@ public class OrderController {
             uniqueKeyPrefix = "del_",
             message = "订单删除失败，请刷新订单状态或重新操作"
     )
-    public Result<Void> deleteOrder(@PathVariable("orderSn") String orderSn) {
-        orderService.deleteOrder(orderSn);
+    public Result<Void> deleteOrder(@PathVariable("orderSn") String orderSn,
+                                    @RequestParam("userId") String customerUserId) {
+        orderService.deleteOrder(orderSn, customerUserId);
         return Results.success();
     }
 }

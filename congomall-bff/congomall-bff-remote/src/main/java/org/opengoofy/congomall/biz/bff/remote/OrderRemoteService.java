@@ -58,11 +58,13 @@ public interface OrderRemoteService {
      * 根据订单号查询订单信息
      */
     @GetMapping("/api/order/{orderSn}")
-    Result<OrderRespDTO> getOrderByOrderSn(@PathVariable("orderSn") String orderSn);
+    Result<OrderRespDTO> getOrderByOrderSn(@PathVariable("orderSn") String orderSn,
+                                           @RequestParam("userId") String customerUserId);
     
     /**
      * 根据订单号删除商品订单
      */
     @DeleteMapping("/api/order/{orderSn}")
-    Result<Void> deleteOrder(@PathVariable("orderSn") String orderSn);
+    Result<Void> deleteOrder(@PathVariable("orderSn") String orderSn,
+                             @RequestParam("userId") String customerUserId);
 }

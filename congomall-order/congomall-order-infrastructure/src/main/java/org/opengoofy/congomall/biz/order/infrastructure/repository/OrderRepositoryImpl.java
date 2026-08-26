@@ -66,9 +66,20 @@ public class OrderRepositoryImpl implements OrderRepository {
     
     @Override
     public Order findOrderByOrderSn(String orderSn) {
+        return findOrderByOrderSn(orderSn, null);
+    }
+
+    @Override
+    public Order findOrderByOrderSn(String orderSn, String customerUserId) {
         LambdaQueryWrapper<OrderDO> queryWrapper = Wrappers.lambdaQuery(OrderDO.class)
                 .eq(OrderDO::getOrderSn, orderSn);
+        if (customerUserId != null) {
+            queryWrapper.eq(OrderDO::getCustomerUserId, customerUserId);
+        }
         OrderDO orderDO = orderMapper.selectOne(queryWrapper);
+        if (orderDO == null) {
+            return null;
+        }
         Order resultOrder = BeanUtil.convert(orderDO, Order.class);
         resultOrder.setCneeInfo(BeanUtil.convert(orderDO, CneeInfo.class));
         LambdaQueryWrapper<OrderItemDO> lambdaQueryWrapper = Wrappers.lambdaQuery(OrderItemDO.class)
@@ -174,14 +185,25 @@ public class OrderRepositoryImpl implements OrderRepository {
     
     @Override
     public void deleteOrder(String orderSn) {
+        deleteOrder(orderSn, null);
+    }
+
+    @Override
+    public void deleteOrder(String orderSn, String customerUserId) {
         LambdaQueryWrapper<OrderDO> queryWrapper = Wrappers.lambdaQuery(OrderDO.class)
                 .eq(OrderDO::getOrderSn, orderSn);
+        if (customerUserId != null) {
+            queryWrapper.eq(OrderDO::getCustomerUserId, customerUserId);
+        }
         OrderDO orderDO = orderMapper.selectOne(queryWrapper);
         if (orderDO == null) {
             throw new ServiceException(OrderCanalErrorCodeEnum.ORDER_CANAL_UNKNOWN_ERROR);
         }
         LambdaUpdateWrapper<OrderDO> updateWrapper = Wrappers.lambdaUpdate(OrderDO.class)
                 .eq(OrderDO::getOrderSn, orderSn);
+        if (customerUserId != null) {
+            updateWrapper.eq(OrderDO::getCustomerUserId, customerUserId);
+        }
         int updateResult = orderMapper.delete(updateWrapper);
         if (updateResult <= 0) {
             throw new ServiceException(OrderCanalErrorCodeEnum.ORDER_DELETE_ERROR);

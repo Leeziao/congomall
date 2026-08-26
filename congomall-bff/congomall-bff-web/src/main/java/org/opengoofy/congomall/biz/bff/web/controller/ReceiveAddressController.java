@@ -34,9 +34,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 import static org.opengoofy.congomall.biz.bff.common.SentinelLimitFlowConstant.ADD_ADDRESS_PATH;
+
+import org.opengoofy.congomall.biz.bff.web.security.CustomerUserContext;
 
 /**
  * 收货地址控制层
@@ -55,8 +58,9 @@ public class ReceiveAddressController {
     
     @PostMapping("/member/addressList")
     @ApiOperation(value = "获取用户收货地址", notes = "根据用户ID获取用户收货地址")
-    public ResultT<List<ReceiveAddressAdapterRespDTO>> listReceiveAddress(@RequestBody ReceiveAddressQueryAdapterReqDTO requestParam) {
-        return ResultT.success(bffReceiveAddressService.listReceiveAddressByCustomerUserId(requestParam.getUserId()));
+    public ResultT<List<ReceiveAddressAdapterRespDTO>> listReceiveAddress(@RequestBody ReceiveAddressQueryAdapterReqDTO requestParam,
+                                                                            HttpServletRequest request) {
+        return ResultT.success(bffReceiveAddressService.listReceiveAddressByCustomerUserId(CustomerUserContext.requireUserId(request)));
     }
     
     @PostMapping("/member/addAddress")
@@ -66,19 +70,25 @@ public class ReceiveAddressController {
             blockHandler = "addAddressBlockHandlerMethod",
             blockHandlerClass = CustomBlockHandler.class
     )
-    public ResultT<Integer> saveReceiveAddress(@RequestBody ReceiveAddressSaveAdapterReqDTO requestParam) {
+    public ResultT<Integer> saveReceiveAddress(@RequestBody ReceiveAddressSaveAdapterReqDTO requestParam,
+                                               HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(bffReceiveAddressService.saveReceiveAddress(requestParam));
     }
     
     @PostMapping("/member/updateAddress")
     @ApiOperation(value = "修改用户收货地址", notes = "修改用户收货地址")
-    public ResultT<Integer> updateReceiveAddress(@RequestBody ReceiveAddressUpdateAdapterReqDTO requestParam) {
+    public ResultT<Integer> updateReceiveAddress(@RequestBody ReceiveAddressUpdateAdapterReqDTO requestParam,
+                                                 HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(bffReceiveAddressService.updateReceiveAddress(requestParam));
     }
     
     @PostMapping("/member/delAddress")
     @ApiOperation(value = "删除用户收货地址", notes = "根据用户ID和收货ID删除用户收货地址")
-    public ResultT<Integer> removeReceiveAddress(@RequestBody ReceiveAddressDeleteAdapterReqDTO requestParam) {
-        return ResultT.success(bffReceiveAddressService.removeReceiveAddress(requestParam.getUserId(), requestParam.getAddressId()));
+    public ResultT<Integer> removeReceiveAddress(@RequestBody ReceiveAddressDeleteAdapterReqDTO requestParam,
+                                                 HttpServletRequest request) {
+        return ResultT.success(bffReceiveAddressService.removeReceiveAddress(
+                CustomerUserContext.requireUserId(request), requestParam.getAddressId()));
     }
 }

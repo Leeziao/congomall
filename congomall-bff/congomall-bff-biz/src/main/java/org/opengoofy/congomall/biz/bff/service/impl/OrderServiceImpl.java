@@ -146,11 +146,11 @@ public class OrderServiceImpl implements OrderService {
     
     @Override
     @Cached(name = "order:", key = "'query-order-'+#orderSn", expire = 24, timeUnit = TimeUnit.HOURS)
-    public OrderAdapterRespDTO getOrderDetail(String orderSn) {
+    public OrderAdapterRespDTO getOrderDetail(String orderSn, String userId) {
         Result<OrderRespDTO> orderDetailRemoteResult;
         OrderRespDTO orderRespDTO;
         try {
-            orderDetailRemoteResult = orderRemoteService.getOrderByOrderSn(orderSn);
+            orderDetailRemoteResult = orderRemoteService.getOrderByOrderSn(orderSn, userId);
             if (!orderDetailRemoteResult.isSuccess() || orderDetailRemoteResult.getData() == null) {
                 throw new ServiceException("调用订单服务查询详情失败");
             }
@@ -186,10 +186,10 @@ public class OrderServiceImpl implements OrderService {
     
     @Override
     @CacheInvalidate(name = "order:", key = "'query-order-'+#orderSn")
-    public Integer deleteOrder(String orderSn) {
+    public Integer deleteOrder(String orderSn, String userId) {
         int deleteOrderFlag = 0;
         try {
-            Result<Void> deletedOrderResult = orderRemoteService.deleteOrder(orderSn);
+            Result<Void> deletedOrderResult = orderRemoteService.deleteOrder(orderSn, userId);
             if (deletedOrderResult.isSuccess()) {
                 deleteOrderFlag = 1;
             }

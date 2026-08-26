@@ -34,7 +34,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
+
 import static org.opengoofy.congomall.biz.bff.common.SentinelLimitFlowConstant.CREATE_ORDER_PATH;
+
+import org.opengoofy.congomall.biz.bff.web.security.CustomerUserContext;
 
 /**
  * 订单控制层
@@ -56,7 +60,9 @@ public class OrderController {
             blockHandler = "createOrderBlockHandlerMethod",
             blockHandlerClass = CustomBlockHandler.class
     )
-    public ResultT<String> addOrder(@RequestBody OrderCreateAdapterReqDTO requestParam) {
+    public ResultT<String> addOrder(@RequestBody OrderCreateAdapterReqDTO requestParam,
+                                    HttpServletRequest request) {
+        requestParam.setUserId(CustomerUserContext.requireUserId(request));
         return ResultT.success(bffOrderService.addOrder(requestParam));
     }
     
@@ -69,8 +75,9 @@ public class OrderController {
     })
     public ResultT<OrderResultAdapterRespDTO> listOrder(@RequestParam("page") Integer page,
                                                         @RequestParam("size") Integer size,
-                                                        @RequestParam("userId") String userId) {
-        return ResultT.success(bffOrderService.listOrder(page, size, userId));
+                                                        @RequestParam("userId") String userId,
+                                                        HttpServletRequest request) {
+        return ResultT.success(bffOrderService.listOrder(page, size, CustomerUserContext.requireUserId(request)));
     }
     
     @GetMapping("/member/orderDetail")
@@ -78,8 +85,9 @@ public class OrderController {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "orderId", value = "订单ID", required = true, example = "1648278169705656320")
     })
-    public ResultT<OrderAdapterRespDTO> getOrderDetail(@RequestParam("orderId") String orderSn) {
-        return ResultT.success(bffOrderService.getOrderDetail(orderSn));
+    public ResultT<OrderAdapterRespDTO> getOrderDetail(@RequestParam("orderId") String orderSn,
+                                                       HttpServletRequest request) {
+        return ResultT.success(bffOrderService.getOrderDetail(orderSn, CustomerUserContext.requireUserId(request)));
     }
     
     @GetMapping("/member/delOrder")
@@ -87,7 +95,8 @@ public class OrderController {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "orderId", value = "订单ID", required = true, example = "1648278169705656320")
     })
-    public ResultT<Integer> deleteOrder(@RequestParam("orderId") String orderSn) {
-        return ResultT.success(bffOrderService.deleteOrder(orderSn));
+    public ResultT<Integer> deleteOrder(@RequestParam("orderId") String orderSn,
+                                        HttpServletRequest request) {
+        return ResultT.success(bffOrderService.deleteOrder(orderSn, CustomerUserContext.requireUserId(request)));
     }
 }

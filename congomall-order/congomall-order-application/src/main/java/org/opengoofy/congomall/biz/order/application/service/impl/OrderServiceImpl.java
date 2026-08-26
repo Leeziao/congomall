@@ -37,6 +37,7 @@ import org.opengoofy.congomall.biz.order.infrastructure.remote.CartRemoteService
 import org.opengoofy.congomall.biz.order.infrastructure.remote.dto.CartItemQuerySelectRespDTO;
 import org.opengoofy.congomall.springboot.starter.base.ApplicationContextHolder;
 import org.opengoofy.congomall.springboot.starter.common.toolkit.BeanUtil;
+import org.opengoofy.congomall.springboot.starter.convention.exception.ServiceException;
 import org.opengoofy.congomall.springboot.starter.convention.page.PageResponse;
 import org.opengoofy.congomall.springboot.starter.convention.result.Result;
 import org.opengoofy.congomall.springboot.starter.designpattern.chain.AbstractChainContext;
@@ -98,6 +99,21 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderRespDTO getOrderByOrderSn(String orderSn) {
         Order order = orderRepository.findOrderByOrderSn(orderSn);
+        if (order == null) {
+            throw new ServiceException("订单不存在");
+        }
+        CneeInfo cneeInfo = order.getCneeInfo();
+        OrderRespDTO result = BeanUtil.convert(order, OrderRespDTO.class);
+        BeanUtil.convertIgnoreNullAndBlank(cneeInfo, result);
+        return result;
+    }
+
+    @Override
+    public OrderRespDTO getOrderByOrderSn(String orderSn, String customerUserId) {
+        Order order = orderRepository.findOrderByOrderSn(orderSn, customerUserId);
+        if (order == null) {
+            throw new ServiceException("订单不存在");
+        }
         CneeInfo cneeInfo = order.getCneeInfo();
         OrderRespDTO result = BeanUtil.convert(order, OrderRespDTO.class);
         BeanUtil.convertIgnoreNullAndBlank(cneeInfo, result);
@@ -118,6 +134,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void deleteOrder(String orderSn) {
         orderRepository.deleteOrder(orderSn);
+    }
+
+    @Override
+    public void deleteOrder(String orderSn, String customerUserId) {
+        orderRepository.deleteOrder(orderSn, customerUserId);
     }
     
     @Override

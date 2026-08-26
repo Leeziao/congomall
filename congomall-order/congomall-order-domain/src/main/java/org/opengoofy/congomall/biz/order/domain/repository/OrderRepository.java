@@ -39,6 +39,15 @@ public interface OrderRepository {
      * @return 订单聚合根
      */
     Order findOrderByOrderSn(String orderSn);
+
+    /**
+     * 根据订单号和用户 ID 查询订单
+     *
+     * @param orderSn          订单号
+     * @param customerUserId   用户 ID
+     * @return 订单聚合根
+     */
+    Order findOrderByOrderSn(String orderSn, String customerUserId);
     
     /**
      * 根据用户 ID 查询订单
@@ -82,6 +91,14 @@ public interface OrderRepository {
      * @param orderSn 订单号
      */
     void deleteOrder(String orderSn);
+
+    /**
+     * 根据订单号和用户 ID 删除订单
+     *
+     * @param orderSn          订单号
+     * @param customerUserId   用户 ID
+     */
+    void deleteOrder(String orderSn, String customerUserId);
     
     /**
      * 分页查询订单列表
